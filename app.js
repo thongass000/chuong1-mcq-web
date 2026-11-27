@@ -149,11 +149,10 @@
   function render() {
     if (!activeQuestions.length) return;
     const q = activeQuestions[state.currentIdx];
-    const displayNum = state.currentIdx + 1;
 
-    qBadge.textContent = displayNum;
+    qBadge.textContent = q.orig;
     qText.textContent = q.q;
-    qOrig.textContent = `Câu gốc #${q.orig}`;
+    qOrig.textContent = `Vị trí ${state.currentIdx + 1}/${activeQuestions.length}`;
     flagBtn.classList.toggle("flagged", Boolean(state.flags[q.id]));
     flagBtn.textContent = state.flags[q.id] ? "⚑ Đã đánh dấu" : "⚑ Đánh dấu";
 
@@ -347,7 +346,7 @@
       const box = document.createElement("button");
       box.type = "button";
       box.className = "grid-box";
-      box.textContent = idx + 1;
+      box.textContent = q.orig;
 
       if (idx === state.currentIdx) box.classList.add("active");
       if (state.flags[q.id]) box.classList.add("flagged");

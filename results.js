@@ -139,7 +139,7 @@
 
       const title = document.createElement("div");
       title.className = "review-q-title";
-      title.textContent = `Câu ${idx + 1} (#${q.orig}): ${q.q}`;
+      title.textContent = `Câu ${q.orig}: ${q.q}`;
 
       const status = document.createElement("span");
       status.className = "review-status " + (isCorrect ? "ok" : isWrong ? "bad" : "skip");
