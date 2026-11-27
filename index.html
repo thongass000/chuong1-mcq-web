@@ -57,6 +57,20 @@
           <button id="nextBtn" class="btn btn-primary" type="button">Câu sau →</button>
         </div>
       </div>
+
+      <section id="reviewSection" class="review-section hidden">
+        <div class="stats-card" id="statsCard"></div>
+        <div class="review-header">
+          <h2>Chi tiết đáp án</h2>
+          <div class="review-filters" id="reviewFilters">
+            <button type="button" class="filter-chip active" data-filter="all">Tất cả</button>
+            <button type="button" class="filter-chip" data-filter="wrong">Câu sai</button>
+            <button type="button" class="filter-chip" data-filter="unanswered">Chưa làm</button>
+            <button type="button" class="filter-chip" data-filter="flagged">Đánh dấu</button>
+          </div>
+        </div>
+        <div class="review-list" id="reviewList"></div>
+      </section>
     </section>
 
     <aside class="sidebar">

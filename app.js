@@ -20,9 +20,14 @@
   const nextBtn = document.getElementById("nextBtn");
   const qGrid = document.getElementById("qGrid");
   const scorePill = document.getElementById("scorePill");
+  const reviewSection = document.getElementById("reviewSection");
+  const statsCard = document.getElementById("statsCard");
+  const reviewFilters = document.getElementById("reviewFilters");
+  const reviewList = document.getElementById("reviewList");
 
   let state = loadState();
   let activeQuestions = [];
+  let reviewFilter = "all";
 
   function loadState() {
     try {
@@ -119,6 +124,28 @@
     return Boolean(state.submitted[state.setKey]);
   }
 
+  function computeStats() {
+    const total = activeQuestions.length;
+    let answered = 0;
+    let correct = 0;
+    let wrong = 0;
+    activeQuestions.forEach((q) => {
+      const ans = state.answers[q.id];
+      if (ans !== undefined) {
+        answered++;
+        if (ans === q.answer) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      }
+    });
+    const unanswered = total - answered;
+    const scorePct = total ? Math.round((correct / total) * 100) : 0;
+    const accPct = answered ? Math.round((correct / answered) * 100) : 0;
+    return { total, answered, unanswered, correct, wrong, scorePct, accPct };
+  }
+
   function render() {
     if (!activeQuestions.length) return;
     const q = activeQuestions[state.currentIdx];
@@ -167,39 +194,151 @@
 
     renderProgressAndScore();
     renderGrid();
+    renderReviewSection();
   }
 
   function renderProgressAndScore() {
-    const total = activeQuestions.length;
-    let answered = 0;
-    let correct = 0;
-    activeQuestions.forEach((q) => {
-      const ans = state.answers[q.id];
-      if (ans !== undefined) {
-        answered++;
-        if (ans === q.answer) correct++;
-      }
-    });
-
-    const pct = total ? Math.round((answered / total) * 100) : 0;
-    progressStat.textContent = `${pct}% (${answered}/${total})`;
+    const s = computeStats();
+    const pct = s.total ? Math.round((s.answered / s.total) * 100) : 0;
+    progressStat.textContent = `${pct}% (${s.answered}/${s.total})`;
     progressFill.style.width = `${pct}%`;
 
-    const isExamSubmitted = Boolean(state.submitted[state.setKey]);
-    submitBtn.classList.toggle("hidden", state.mode === "instant");
+    const isSubmitted = Boolean(state.submitted[state.setKey]);
+    submitBtn.textContent = isSubmitted ? "Đã nộp bài" : "Nộp bài";
+    submitBtn.disabled = isSubmitted;
 
-    if (state.mode === "instant") {
-      scorePill.textContent = answered ? `${correct}/${answered} đúng` : "";
-      resultBanner.classList.add("hidden");
-    } else if (isExamSubmitted) {
-      const scorePct = total ? Math.round((correct / total) * 100) : 0;
-      scorePill.textContent = `${correct}/${total} (${scorePct}%)`;
-      resultBanner.textContent = `Đã nộp bài! Điểm: ${correct}/${total} (${scorePct}%). Nhấn vào ô số bên phải để xem lại đáp án.`;
+    if (isSubmitted) {
+      scorePill.textContent = `${s.correct}/${s.total} (${s.scorePct}%)`;
+      resultBanner.textContent = `Đã nộp bài! Kết quả: ${s.correct}/${s.total} câu đúng (${s.scorePct}%). Cuộn xuống bên dưới để xem thống kê và toàn bộ đáp án.`;
       resultBanner.classList.remove("hidden");
+    } else if (state.mode === "instant") {
+      scorePill.textContent = s.answered ? `${s.correct}/${s.answered} đúng` : "";
+      resultBanner.classList.add("hidden");
     } else {
-      scorePill.textContent = `${answered}/${total}`;
+      scorePill.textContent = `${s.answered}/${s.total}`;
       resultBanner.classList.add("hidden");
     }
+  }
+
+  function renderReviewSection() {
+    const isSubmitted = Boolean(state.submitted[state.setKey]);
+    if (!isSubmitted) {
+      reviewSection.classList.add("hidden");
+      return;
+    }
+    reviewSection.classList.remove("hidden");
+    const s = computeStats();
+
+    statsCard.innerHTML = `
+      <h2 class="stats-title">Thống kê kết quả</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Tổng số câu</div>
+          <div class="stat-value">${s.total}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Đã làm</div>
+          <div class="stat-value is-blue">${s.answered}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Chưa làm</div>
+          <div class="stat-value">${s.unanswered}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Số câu đúng</div>
+          <div class="stat-value is-green">${s.correct}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Số câu sai</div>
+          <div class="stat-value is-red">${s.wrong}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tỷ lệ đúng</div>
+          <div class="stat-value is-blue">${s.scorePct}%</div>
+        </div>
+      </div>
+    `;
+
+    reviewList.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    activeQuestions.forEach((q, idx) => {
+      const chosen = state.answers[q.id];
+      const isAnswered = chosen !== undefined;
+      const isCorrect = isAnswered && chosen === q.answer;
+      const isWrong = isAnswered && chosen !== q.answer;
+      const isFlagged = Boolean(state.flags[q.id]);
+
+      if (reviewFilter === "wrong" && !isWrong) return;
+      if (reviewFilter === "unanswered" && isAnswered) return;
+      if (reviewFilter === "flagged" && !isFlagged) return;
+
+      const item = document.createElement("div");
+      item.className = "review-item";
+
+      const head = document.createElement("div");
+      head.className = "review-item-head";
+
+      const title = document.createElement("div");
+      title.className = "review-q-title";
+      title.textContent = `Câu ${idx + 1} (#${q.orig}): ${q.q}`;
+
+      const status = document.createElement("span");
+      status.className = "review-status " + (isCorrect ? "ok" : isWrong ? "bad" : "skip");
+      status.textContent = isCorrect ? "Đúng" : isWrong ? "Sai" : "Chưa làm";
+
+      head.appendChild(title);
+      head.appendChild(status);
+      item.appendChild(head);
+
+      const optsWrap = document.createElement("div");
+      optsWrap.className = "review-options";
+
+      q.options.forEach((optText, optIdx) => {
+        const optRow = document.createElement("div");
+        optRow.className = "review-opt";
+        const isRightOpt = optIdx === q.answer;
+        const isChosenOpt = chosen === optIdx;
+
+        if (isRightOpt) optRow.classList.add("is-correct");
+        else if (isChosenOpt) optRow.classList.add("is-wrong-chosen");
+
+        const left = document.createElement("div");
+        left.className = "review-opt-left";
+        const letter = document.createElement("strong");
+        letter.textContent = `${LETTERS[optIdx] || optIdx + 1}.`;
+        const txt = document.createElement("span");
+        txt.textContent = optText;
+        left.appendChild(letter);
+        left.appendChild(txt);
+        optRow.appendChild(left);
+
+        const tags = [];
+        if (isChosenOpt && isRightOpt) tags.push({ text: "✓ Bạn đã chọn (Đúng)", cls: "tag-correct" });
+        else if (isChosenOpt) tags.push({ text: "✗ Bạn đã chọn", cls: "tag-wrong" });
+        else if (isRightOpt) tags.push({ text: "✓ Đáp án đúng", cls: "tag-correct" });
+
+        if (tags.length) {
+          const tagEl = document.createElement("span");
+          tagEl.className = `review-opt-tag ${tags[0].cls}`;
+          tagEl.textContent = tags[0].text;
+          optRow.appendChild(tagEl);
+        }
+
+        optsWrap.appendChild(optRow);
+      });
+
+      item.appendChild(optsWrap);
+      frag.appendChild(item);
+    });
+
+    if (!frag.childNodes.length) {
+      const empty = document.createElement("div");
+      empty.className = "review-item";
+      empty.textContent = "Không có câu hỏi nào trong mục lọc này.";
+      frag.appendChild(empty);
+    }
+
+    reviewList.appendChild(frag);
   }
 
   function renderGrid() {
@@ -231,7 +370,7 @@
 
   function selectOption(optIdx) {
     const q = activeQuestions[state.currentIdx];
-    if (state.mode === "exam" && state.submitted[state.setKey]) return;
+    if (state.submitted[state.setKey]) return;
     state.answers[q.id] = optIdx;
     saveState();
     render();
@@ -269,6 +408,7 @@
     state.submitted[state.setKey] = true;
     saveState();
     render();
+    reviewSection.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   resetBtn.addEventListener("click", () => {
@@ -282,8 +422,22 @@
       loadActiveQuestions();
     }
     state.currentIdx = 0;
+    reviewFilter = "all";
+    reviewFilters.querySelectorAll(".filter-chip").forEach((b) => {
+      b.classList.toggle("active", b.dataset.filter === "all");
+    });
     saveState();
     render();
+  });
+
+  reviewFilters.addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-chip");
+    if (!btn) return;
+    reviewFilter = btn.dataset.filter;
+    reviewFilters.querySelectorAll(".filter-chip").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+    renderReviewSection();
   });
 
   flagBtn.addEventListener("click", toggleFlag);
