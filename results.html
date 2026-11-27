@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kết quả bài làm — Chương 1 (906 câu)</title>
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-title">KẾT QUẢ BÀI LÀM</span>
+          <span class="progress-stat" id="resultsSetLabel"></span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <a href="index.html" class="btn btn-outline" style="display:inline-flex;align-items:center;text-decoration:none;">← Quay lại làm bài</a>
+        <button id="retryBtn" class="btn btn-primary" type="button">Làm lại bộ này</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="results-page">
+    <div class="stats-card" id="statsCard"></div>
+
+    <div class="review-header">
+      <h2>Chi tiết đáp án</h2>
+      <div class="review-filters" id="reviewFilters">
+        <button type="button" class="filter-chip active" data-filter="all">Tất cả</button>
+        <button type="button" class="filter-chip" data-filter="wrong">Câu sai</button>
+        <button type="button" class="filter-chip" data-filter="unanswered">Chưa làm</button>
+        <button type="button" class="filter-chip" data-filter="flagged">Đánh dấu</button>
+      </div>
+    </div>
+
+    <div class="review-list" id="reviewList"></div>
+  </main>
+
+  <script src="questions.js?v=4"></script>
+  <script src="results.js?v=4"></script>
+</body>
+</html>

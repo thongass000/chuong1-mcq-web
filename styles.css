@@ -464,6 +464,13 @@ body {
   margin-top: 24px;
 }
 
+.results-page {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+}
+
 .stats-card {
   background: var(--surface);
   border: 1px solid var(--border);

@@ -204,8 +204,8 @@
     progressFill.style.width = `${pct}%`;
 
     const isSubmitted = Boolean(state.submitted[state.setKey]);
-    submitBtn.textContent = isSubmitted ? "Đã nộp bài" : "Nộp bài";
-    submitBtn.disabled = isSubmitted;
+    submitBtn.textContent = isSubmitted ? "Xem kết quả" : "Nộp bài";
+    submitBtn.disabled = false;
 
     if (isSubmitted) {
       scorePill.textContent = `${s.correct}/${s.total} (${s.scorePct}%)`;
@@ -407,8 +407,7 @@
   submitBtn.addEventListener("click", () => {
     state.submitted[state.setKey] = true;
     saveState();
-    render();
-    reviewSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.location.href = "results.html";
   });
 
   resetBtn.addEventListener("click", () => {
