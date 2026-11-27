@@ -1,7 +1,7 @@
 (() => {
   const ALL = window.MCQ_QUESTIONS || [];
   const SET_SIZE = 25;
-  const STORAGE_KEY = "chuong1_mcq_state_v1";
+  const STORAGE_KEY = "chuong1_mcq_state_v2";
   const LETTERS = ["A", "B", "C", "D"];
 
   const setSelect = document.getElementById("setSelect");
@@ -30,7 +30,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          setKey: parsed.setKey || "set_0",
+          setKey: parsed.setKey || "all",
           mode: parsed.mode || "instant",
           currentIdx: parsed.currentIdx || 0,
           answers: parsed.answers || {},
@@ -41,7 +41,7 @@
       }
     } catch (_) {}
     return {
-      setKey: "set_0",
+      setKey: "all",
       mode: "instant",
       currentIdx: 0,
       answers: {},
@@ -59,24 +59,26 @@
 
   function buildSetOptions() {
     setSelect.innerHTML = "";
+
+    const allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = `Tất cả (${ALL.length} câu)`;
+    setSelect.appendChild(allOpt);
+
+    const randOpt = document.createElement("option");
+    randOpt.value = "random_25";
+    randOpt.textContent = "Ngẫu nhiên 25 câu";
+    setSelect.appendChild(randOpt);
+
     const totalSets = Math.ceil(ALL.length / SET_SIZE);
     for (let i = 0; i < totalSets; i++) {
       const start = i * SET_SIZE + 1;
       const end = Math.min((i + 1) * SET_SIZE, ALL.length);
       const opt = document.createElement("option");
       opt.value = `set_${i}`;
-      opt.textContent = `Set ${i + 1} (${start}–${end})`;
+      opt.textContent = `Bộ ${i + 1} (${start}–${end})`;
       setSelect.appendChild(opt);
     }
-    const randOpt = document.createElement("option");
-    randOpt.value = "random_25";
-    randOpt.textContent = "Random 25";
-    setSelect.appendChild(randOpt);
-
-    const allOpt = document.createElement("option");
-    allOpt.value = "all";
-    allOpt.textContent = `All (${ALL.length} questions)`;
-    setSelect.appendChild(allOpt);
 
     setSelect.value = state.setKey;
     modeSelect.value = state.mode;
@@ -124,9 +126,9 @@
 
     qBadge.textContent = displayNum;
     qText.textContent = q.q;
-    qOrig.textContent = `Original #${q.orig}`;
+    qOrig.textContent = `Câu gốc #${q.orig}`;
     flagBtn.classList.toggle("flagged", Boolean(state.flags[q.id]));
-    flagBtn.textContent = state.flags[q.id] ? "⚑ Flagged" : "⚑ Flag";
+    flagBtn.textContent = state.flags[q.id] ? "⚑ Đã đánh dấu" : "⚑ Đánh dấu";
 
     const chosen = state.answers[q.id];
     const revealed = isRevealed(q.id);
@@ -187,12 +189,12 @@
     submitBtn.classList.toggle("hidden", state.mode === "instant");
 
     if (state.mode === "instant") {
-      scorePill.textContent = answered ? `${correct}/${answered} correct` : "";
+      scorePill.textContent = answered ? `${correct}/${answered} đúng` : "";
       resultBanner.classList.add("hidden");
     } else if (isExamSubmitted) {
       const scorePct = total ? Math.round((correct / total) * 100) : 0;
       scorePill.textContent = `${correct}/${total} (${scorePct}%)`;
-      resultBanner.textContent = `Submitted! Score: ${correct}/${total} (${scorePct}%). Click any box on the right to review answers.`;
+      resultBanner.textContent = `Đã nộp bài! Điểm: ${correct}/${total} (${scorePct}%). Nhấn vào ô số bên phải để xem lại đáp án.`;
       resultBanner.classList.remove("hidden");
     } else {
       scorePill.textContent = `${answered}/${total}`;

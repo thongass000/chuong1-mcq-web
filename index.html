@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chương 1 — MCQ Practice (906 Questions)</title>
+  <title>Chương 1 — Luyện tập trắc nghiệm (906 câu)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,7 +12,7 @@
       <div class="progress-section">
         <div class="progress-header">
           <span class="progress-title">TIẾN ĐỘ LÀM BÀI</span>
-          <span class="progress-stat" id="progressStat">0% (0/25)</span>
+          <span class="progress-stat" id="progressStat">0% (0/906)</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
@@ -20,13 +20,13 @@
       </div>
 
       <div class="toolbar">
-        <select id="setSelect" class="control-select" aria-label="Question set"></select>
-        <select id="modeSelect" class="control-select" aria-label="Quiz mode">
-          <option value="instant">Instant Check</option>
-          <option value="exam">Exam Mode</option>
+        <select id="setSelect" class="control-select" aria-label="Chọn bộ câu hỏi"></select>
+        <select id="modeSelect" class="control-select" aria-label="Chế độ làm bài">
+          <option value="instant">Kiểm tra ngay</option>
+          <option value="exam">Chế độ thi</option>
         </select>
-        <button id="submitBtn" class="btn btn-primary" type="button">Submit</button>
-        <button id="resetBtn" class="btn btn-ghost" type="button">Reset</button>
+        <button id="submitBtn" class="btn btn-primary" type="button">Nộp bài</button>
+        <button id="resetBtn" class="btn btn-ghost" type="button">Làm lại</button>
       </div>
     </div>
   </header>
@@ -39,11 +39,11 @@
         <div class="question-head">
           <div class="q-badge" id="qBadge">1</div>
           <div class="q-meta">
-            <h1 class="q-text" id="qText">Loading...</h1>
+            <h1 class="q-text" id="qText">Đang tải...</h1>
             <div class="q-sub">
               <span class="q-orig" id="qOrig"></span>
-              <button id="flagBtn" class="flag-btn" type="button" title="Flag for review (F)">
-                ⚑ Flag
+              <button id="flagBtn" class="flag-btn" type="button" title="Đánh dấu xem lại (F)">
+                ⚑ Đánh dấu
               </button>
             </div>
           </div>
@@ -52,9 +52,9 @@
         <div class="options-list" id="optionsList"></div>
 
         <div class="nav-footer">
-          <button id="prevBtn" class="btn btn-outline" type="button">← Previous</button>
-          <span class="kbd-hint">Keys: 1–4 / A–D to answer · ← → to navigate · F to flag</span>
-          <button id="nextBtn" class="btn btn-primary" type="button">Next →</button>
+          <button id="prevBtn" class="btn btn-outline" type="button">← Câu trước</button>
+          <span class="kbd-hint">Phím tắt: 1–4 / A–D chọn đáp án · ← → chuyển câu · F đánh dấu</span>
+          <button id="nextBtn" class="btn btn-primary" type="button">Câu sau →</button>
         </div>
       </div>
     </section>
@@ -65,10 +65,10 @@
         <span class="score-pill" id="scorePill"></span>
       </div>
       <div class="legend">
-        <span><i class="dot dot-answered"></i>Answered</span>
-        <span><i class="dot dot-correct"></i>Correct</span>
-        <span><i class="dot dot-wrong"></i>Wrong</span>
-        <span><i class="dot dot-flag"></i>Flagged</span>
+        <span><i class="dot dot-answered"></i>Đã làm</span>
+        <span><i class="dot dot-correct"></i>Đúng</span>
+        <span><i class="dot dot-wrong"></i>Sai</span>
+        <span><i class="dot dot-flag"></i>Đánh dấu</span>
       </div>
       <div class="q-grid" id="qGrid"></div>
     </aside>
