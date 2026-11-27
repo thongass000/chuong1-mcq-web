@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chương 1 — MCQ Practice (906 Questions)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-title">TIẾN ĐỘ LÀM BÀI</span>
+          <span class="progress-stat" id="progressStat">0% (0/25)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select id="setSelect" class="control-select" aria-label="Question set"></select>
+        <select id="modeSelect" class="control-select" aria-label="Quiz mode">
+          <option value="instant">Instant Check</option>
+          <option value="exam">Exam Mode</option>
+        </select>
+        <button id="submitBtn" class="btn btn-primary" type="button">Submit</button>
+        <button id="resetBtn" class="btn btn-ghost" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="question-pane" aria-live="polite">
+      <div id="resultBanner" class="result-banner hidden"></div>
+
+      <div class="question-card">
+        <div class="question-head">
+          <div class="q-badge" id="qBadge">1</div>
+          <div class="q-meta">
+            <h1 class="q-text" id="qText">Loading...</h1>
+            <div class="q-sub">
+              <span class="q-orig" id="qOrig"></span>
+              <button id="flagBtn" class="flag-btn" type="button" title="Flag for review (F)">
+                ⚑ Flag
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="nav-footer">
+          <button id="prevBtn" class="btn btn-outline" type="button">← Previous</button>
+          <span class="kbd-hint">Keys: 1–4 / A–D to answer · ← → to navigate · F to flag</span>
+          <button id="nextBtn" class="btn btn-primary" type="button">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Danh sách câu hỏi</h2>
+        <span class="score-pill" id="scorePill"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot dot-answered"></i>Answered</span>
+        <span><i class="dot dot-correct"></i>Correct</span>
+        <span><i class="dot dot-wrong"></i>Wrong</span>
+        <span><i class="dot dot-flag"></i>Flagged</span>
+      </div>
+      <div class="q-grid" id="qGrid"></div>
+    </aside>
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
