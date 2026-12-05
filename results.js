@@ -1,7 +1,11 @@
 (() => {
   const ALL = window.MCQ_QUESTIONS || [];
-  const SET_SIZE = 25;
-  const STORAGE_KEY = "chuong1_mcq_state_v2";
+  const SUBJECT = window.MCQ.subject;
+  const SETS = window.MCQ.getSets(ALL);
+  const qLabel = window.MCQ.qLabel;
+  const STORAGE_KEY = SUBJECT.storageKey;
+  document.title = `Kết quả bài làm — ${SUBJECT.name}`;
+  document.getElementById("backLink").href = window.MCQ.url("quiz.html");
   const LETTERS = ["A", "B", "C", "D"];
 
   const resultsSetLabel = document.getElementById("resultsSetLabel");
@@ -49,7 +53,7 @@
 
   function getActiveQuestions() {
     if (state.setKey === "all") {
-      resultsSetLabel.textContent = `Tất cả (${ALL.length} câu)`;
+      resultsSetLabel.textContent = `${SUBJECT.name} — Tất cả (${ALL.length} câu)`;
       return ALL;
     }
     if (state.setKey === "random_25") {
@@ -57,11 +61,13 @@
       const map = new Map(ALL.map((q) => [q.id, q]));
       return (state.randomIds || []).map((id) => map.get(id)).filter(Boolean);
     }
-    const idx = parseInt(state.setKey.replace("set_", ""), 10) || 0;
-    const start = idx * SET_SIZE + 1;
-    const end = Math.min((idx + 1) * SET_SIZE, ALL.length);
-    resultsSetLabel.textContent = `Bộ ${idx + 1} (${start}–${end})`;
-    return ALL.slice(idx * SET_SIZE, (idx + 1) * SET_SIZE);
+    const set = SETS.find((x) => x.key === state.setKey);
+    if (!set) {
+      resultsSetLabel.textContent = `Tất cả (${ALL.length} câu)`;
+      return ALL;
+    }
+    resultsSetLabel.textContent = set.label;
+    return set.questions;
   }
 
   const activeQuestions = getActiveQuestions();
@@ -139,7 +145,7 @@
 
       const title = document.createElement("div");
       title.className = "review-q-title";
-      title.textContent = `Câu ${q.orig}: ${q.q}`;
+      title.textContent = `Câu ${qLabel(q)}: ${q.q}`;
 
       const status = document.createElement("span");
       status.className = "review-status " + (isCorrect ? "ok" : isWrong ? "bad" : "skip");
@@ -195,6 +201,12 @@
       });
 
       item.appendChild(optsWrap);
+      if (q.explain) {
+        const ex = document.createElement("div");
+        ex.className = "explain-box";
+        ex.textContent = `💡 ${q.explain}`;
+        item.appendChild(ex);
+      }
       frag.appendChild(item);
     });
 
@@ -234,7 +246,7 @@
     }
     state.currentIdx = 0;
     saveState(state);
-    window.location.href = "index.html";
+    window.location.href = window.MCQ.url("quiz.html");
   });
 
   render();

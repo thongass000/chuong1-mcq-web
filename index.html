@@ -3,92 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chương 1 — Luyện tập trắc nghiệm (906 câu)</title>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <title>Luyện tập trắc nghiệm — Chọn môn</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="progress-section">
-        <div class="progress-header">
-          <span class="progress-title">TIẾN ĐỘ LÀM BÀI</span>
-          <span class="progress-stat" id="progressStat">0% (0/906)</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-      </div>
-
-      <div class="toolbar">
-        <select id="setSelect" class="control-select" aria-label="Chọn bộ câu hỏi"></select>
-        <select id="modeSelect" class="control-select" aria-label="Chế độ làm bài">
-          <option value="instant">Kiểm tra ngay</option>
-          <option value="exam">Chế độ thi</option>
-        </select>
-        <button id="submitBtn" class="btn btn-primary" type="button">Nộp bài</button>
-        <button id="resetBtn" class="btn btn-ghost" type="button">Làm lại</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="workspace">
-    <section class="question-pane" aria-live="polite">
-      <div id="resultBanner" class="result-banner hidden"></div>
-
-      <div class="question-card">
-        <div class="question-head">
-          <div class="q-badge" id="qBadge">1</div>
-          <div class="q-meta">
-            <h1 class="q-text" id="qText">Đang tải...</h1>
-            <div class="q-sub">
-              <span class="q-orig" id="qOrig"></span>
-              <button id="flagBtn" class="flag-btn" type="button" title="Đánh dấu xem lại (F)">
-                ⚑ Đánh dấu
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="options-list" id="optionsList"></div>
-
-        <div class="nav-footer">
-          <button id="prevBtn" class="btn btn-outline" type="button">← Câu trước</button>
-          <span class="kbd-hint">Phím tắt: 1–4 / A–D chọn đáp án · ← → chuyển câu · F đánh dấu</span>
-          <button id="nextBtn" class="btn btn-primary" type="button">Câu sau →</button>
-        </div>
-      </div>
-
-      <section id="reviewSection" class="review-section hidden">
-        <div class="stats-card" id="statsCard"></div>
-        <div class="review-header">
-          <h2>Chi tiết đáp án</h2>
-          <div class="review-filters" id="reviewFilters">
-            <button type="button" class="filter-chip active" data-filter="all">Tất cả</button>
-            <button type="button" class="filter-chip" data-filter="wrong">Câu sai</button>
-            <button type="button" class="filter-chip" data-filter="unanswered">Chưa làm</button>
-            <button type="button" class="filter-chip" data-filter="flagged">Đánh dấu</button>
-          </div>
-        </div>
-        <div class="review-list" id="reviewList"></div>
-      </section>
-    </section>
-
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <h2>Danh sách câu hỏi</h2>
-        <span class="score-pill" id="scorePill"></span>
-      </div>
-      <div class="legend">
-        <span><i class="dot dot-answered"></i>Đã làm</span>
-        <span><i class="dot dot-correct"></i>Đúng</span>
-        <span><i class="dot dot-wrong"></i>Sai</span>
-        <span><i class="dot dot-flag"></i>Đánh dấu</span>
-      </div>
-      <div class="q-grid" id="qGrid"></div>
-    </aside>
+  <main class="home">
+    <header class="home-head">
+      <h1>Luyện tập trắc nghiệm</h1>
+      <p>Chọn môn học để bắt đầu ôn tập. Tiến độ của từng môn được lưu riêng trên trình duyệt này.</p>
+    </header>
+    <div class="subject-grid" id="subjectGrid"></div>
   </main>
 
-  <script src="questions.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="subjects.js?v=7"></script>
+  <script>
+    (() => {
+      const grid = document.getElementById("subjectGrid");
+      window.MCQ_SUBJECTS.forEach((s) => {
+        let answered = 0;
+        try {
+          const st = JSON.parse(localStorage.getItem(s.storageKey) || "{}");
+          answered = Object.keys(st.answers || {}).length;
+        } catch (_) {}
+        const pct = Math.min(100, Math.round((answered / s.count) * 100));
+
+        const card = document.createElement("a");
+        card.className = "subject-card";
+        card.href = `quiz.html?subject=${encodeURIComponent(s.id)}`;
+
+        const icon = document.createElement("div");
+        icon.className = "subject-icon";
+        icon.textContent = s.icon;
+
+        const body = document.createElement("div");
+        body.className = "subject-body";
+        const name = document.createElement("h2");
+        name.textContent = s.name;
+        const desc = document.createElement("p");
+        desc.textContent = s.desc;
+        const meta = document.createElement("div");
+        meta.className = "subject-meta";
+        meta.textContent = `${s.count} câu · đã làm ${answered} (${pct}%)`;
+        const track = document.createElement("div");
+        track.className = "progress-track";
+        const fill = document.createElement("div");
+        fill.className = "progress-fill";
+        fill.style.width = `${pct}%`;
+        track.appendChild(fill);
+
+        body.append(name, desc, meta, track);
+        card.append(icon, body);
+        grid.appendChild(card);
+      });
+    })();
+  </script>
 </body>
 </html>

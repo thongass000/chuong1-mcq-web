@@ -1,7 +1,9 @@
 (() => {
   const ALL = window.MCQ_QUESTIONS || [];
-  const SET_SIZE = 25;
-  const STORAGE_KEY = "chuong1_mcq_state_v2";
+  const SUBJECT = window.MCQ.subject;
+  const SETS = window.MCQ.getSets(ALL);
+  const qLabel = window.MCQ.qLabel;
+  const STORAGE_KEY = SUBJECT.storageKey;
   const LETTERS = ["A", "B", "C", "D"];
 
   const setSelect = document.getElementById("setSelect");
@@ -16,6 +18,9 @@
   const qOrig = document.getElementById("qOrig");
   const flagBtn = document.getElementById("flagBtn");
   const optionsList = document.getElementById("optionsList");
+  const explainBox = document.getElementById("explainBox");
+  document.title = `${SUBJECT.name} — Luyện tập trắc nghiệm (${ALL.length} câu)`;
+  document.getElementById("progressTitle").textContent = `${SUBJECT.name.toUpperCase()} — TIẾN ĐỘ`;
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
   const qGrid = document.getElementById("qGrid");
@@ -75,15 +80,12 @@
     randOpt.textContent = "Ngẫu nhiên 25 câu";
     setSelect.appendChild(randOpt);
 
-    const totalSets = Math.ceil(ALL.length / SET_SIZE);
-    for (let i = 0; i < totalSets; i++) {
-      const start = i * SET_SIZE + 1;
-      const end = Math.min((i + 1) * SET_SIZE, ALL.length);
+    SETS.forEach((set) => {
       const opt = document.createElement("option");
-      opt.value = `set_${i}`;
-      opt.textContent = `Bộ ${i + 1} (${start}–${end})`;
+      opt.value = set.key;
+      opt.textContent = set.label;
       setSelect.appendChild(opt);
-    }
+    });
 
     setSelect.value = state.setKey;
     modeSelect.value = state.mode;
@@ -109,8 +111,9 @@
       const map = new Map(ALL.map((q) => [q.id, q]));
       activeQuestions = state.randomIds.map((id) => map.get(id)).filter(Boolean);
     } else {
-      const idx = parseInt(state.setKey.replace("set_", ""), 10) || 0;
-      activeQuestions = ALL.slice(idx * SET_SIZE, (idx + 1) * SET_SIZE);
+      const set = SETS.find((x) => x.key === state.setKey);
+      if (!set) state.setKey = "all";
+      activeQuestions = set ? set.questions : ALL;
     }
     if (state.currentIdx >= activeQuestions.length) {
       state.currentIdx = 0;
@@ -150,7 +153,7 @@
     if (!activeQuestions.length) return;
     const q = activeQuestions[state.currentIdx];
 
-    qBadge.textContent = q.orig;
+    qBadge.textContent = qLabel(q);
     qText.textContent = q.q;
     qOrig.textContent = `Vị trí ${state.currentIdx + 1}/${activeQuestions.length}`;
     flagBtn.classList.toggle("flagged", Boolean(state.flags[q.id]));
@@ -187,6 +190,13 @@
       btn.addEventListener("click", () => selectOption(idx));
       optionsList.appendChild(btn);
     });
+
+    if (revealed && q.explain) {
+      explainBox.textContent = `💡 ${q.explain}`;
+      explainBox.classList.remove("hidden");
+    } else {
+      explainBox.classList.add("hidden");
+    }
 
     prevBtn.disabled = state.currentIdx === 0;
     nextBtn.disabled = state.currentIdx === activeQuestions.length - 1;
@@ -279,7 +289,7 @@
 
       const title = document.createElement("div");
       title.className = "review-q-title";
-      title.textContent = `Câu ${idx + 1} (#${q.orig}): ${q.q}`;
+      title.textContent = `Câu ${idx + 1} (#${qLabel(q)}): ${q.q}`;
 
       const status = document.createElement("span");
       status.className = "review-status " + (isCorrect ? "ok" : isWrong ? "bad" : "skip");
@@ -327,6 +337,12 @@
       });
 
       item.appendChild(optsWrap);
+      if (q.explain) {
+        const ex = document.createElement("div");
+        ex.className = "explain-box";
+        ex.textContent = `💡 ${q.explain}`;
+        item.appendChild(ex);
+      }
       frag.appendChild(item);
     });
 
@@ -346,7 +362,7 @@
       const box = document.createElement("button");
       box.type = "button";
       box.className = "grid-box";
-      box.textContent = q.orig;
+      box.textContent = qLabel(q);
 
       if (idx === state.currentIdx) box.classList.add("active");
       if (state.flags[q.id]) box.classList.add("flagged");
@@ -406,7 +422,7 @@
   submitBtn.addEventListener("click", () => {
     state.submitted[state.setKey] = true;
     saveState();
-    window.location.href = "results.html";
+    window.location.href = window.MCQ.url("results.html");
   });
 
   resetBtn.addEventListener("click", () => {

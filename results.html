@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kết quả bài làm — Chương 1 (906 câu)</title>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <title>Kết quả bài làm</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -17,7 +17,8 @@
       </div>
 
       <div class="toolbar">
-        <a href="index.html" class="btn btn-outline" style="display:inline-flex;align-items:center;text-decoration:none;">← Quay lại làm bài</a>
+        <a href="index.html" class="btn btn-outline btn-link">← Chọn môn</a>
+        <a href="quiz.html" id="backLink" class="btn btn-outline btn-link">← Quay lại làm bài</a>
         <button id="retryBtn" class="btn btn-primary" type="button">Làm lại bộ này</button>
       </div>
     </div>
@@ -39,7 +40,7 @@
     <div class="review-list" id="reviewList"></div>
   </main>
 
-  <script src="questions.js?v=6"></script>
-  <script src="results.js?v=6"></script>
+  <script src="subjects.js?v=7" data-load-data></script>
+  <script src="results.js?v=7"></script>
 </body>
 </html>
