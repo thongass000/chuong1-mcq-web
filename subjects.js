@@ -18,6 +18,16 @@
       storageKey: "hoa_mcq_state_v1",
       count: 221,
     },
+    {
+      id: "xstk",
+      name: "Xác suất thống kê",
+      desc: "Biến cố, phân phối, thống kê mô tả, ước lượng, kiểm định, tương quan và hồi quy",
+      icon: "📊",
+      file: "data/xstk.js?v=8",
+      storageKey: "xstk_mcq_state_v1",
+      count: 300,
+      numbering: "global",
+    },
   ];
 
   const SET_SIZE = 25;
@@ -42,7 +52,7 @@
   }
 
   function qLabel(q) {
-    return q.bai !== undefined ? `${q.bai}.${q.orig}` : String(q.orig);
+    return q.bai !== undefined && current.numbering !== "global" ? `${q.bai}.${q.orig}` : String(q.orig);
   }
 
   function url(page) {
