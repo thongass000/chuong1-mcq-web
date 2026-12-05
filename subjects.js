@@ -2,7 +2,7 @@
   const SUBJECTS = [
     {
       id: "en",
-      name: "Tiếng Anh",
+      name: "Tiếng Anh 1",
       desc: "Chương 1 — ngữ pháp và từ vựng",
       icon: "📘",
       file: "questions.js?v=7",
@@ -11,7 +11,7 @@
     },
     {
       id: "hoa",
-      name: "Hóa đại cương",
+      name: "Hoá học",
       desc: "Bài 1–7: nguyên tử, liên kết, nhiệt động, động hóa, dung dịch, điện ly, oxy hóa - khử",
       icon: "🧪",
       file: "data/hoa.js?v=7",
