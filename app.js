@@ -432,7 +432,6 @@
   submitBtn.addEventListener("click", () => {
     const firstSubmit = !state.submitted[state.setKey];
     if (firstSubmit && state.mode === "exam" && window.MCQ_REPORT.enabled()) {
-      window.MCQ_REPORT.askName();
       state.attemptIds[state.setKey] = window.MCQ_REPORT.newId();
     }
     state.submitted[state.setKey] = true;

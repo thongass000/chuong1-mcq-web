@@ -1,6 +1,5 @@
 (() => {
   const cfg = window.MCQ_CONFIG || {};
-  const NAME_KEY = "mcq_student_name";
 
   function enabled() {
     return Boolean(cfg.reportUrl);
@@ -8,25 +7,6 @@
 
   function newId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  }
-
-  function getName() {
-    try {
-      return localStorage.getItem(NAME_KEY) || "";
-    } catch (_) {
-      return "";
-    }
-  }
-
-  function askName() {
-    if (!enabled() || getName()) return;
-    const typed = window.prompt(
-      "Chế độ thi: kết quả bài làm sẽ được gửi cho người quản lý trang.\nNhập tên của bạn (có thể để trống):",
-      ""
-    );
-    try {
-      localStorage.setItem(NAME_KEY, (typed || "").trim());
-    } catch (_) {}
   }
 
   function build(state, questions, setLabel) {
@@ -47,7 +27,6 @@
       v: 1,
       attemptId: state.attemptIds[state.setKey],
       sentAt: new Date().toISOString(),
-      name: getName() || "Ẩn danh",
       subjectId: subject.id,
       subject: subject.name,
       set: setLabel,
@@ -108,5 +87,5 @@
     }
   }
 
-  window.MCQ_REPORT = { enabled, askName, newId, sendAttempt };
+  window.MCQ_REPORT = { enabled, newId, sendAttempt };
 })();
