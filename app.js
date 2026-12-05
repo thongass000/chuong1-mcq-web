@@ -19,6 +19,7 @@
   const flagBtn = document.getElementById("flagBtn");
   const optionsList = document.getElementById("optionsList");
   const explainBox = document.getElementById("explainBox");
+  const examNote = document.getElementById("examNote");
   document.title = `${SUBJECT.name} — Luyện tập trắc nghiệm (${ALL.length} câu)`;
   document.getElementById("progressTitle").textContent = `${SUBJECT.name.toUpperCase()} — TIẾN ĐỘ`;
   const prevBtn = document.getElementById("prevBtn");
@@ -47,6 +48,9 @@
           flags: parsed.flags || {},
           submitted: parsed.submitted || {},
           randomIds: parsed.randomIds || [],
+          attemptIds: parsed.attemptIds || {},
+          sent: parsed.sent || {},
+          startedAt: parsed.startedAt || {},
         };
       }
     } catch (_) {}
@@ -58,6 +62,9 @@
       flags: {},
       submitted: {},
       randomIds: [],
+      attemptIds: {},
+      sent: {},
+      startedAt: {},
     };
   }
 
@@ -197,6 +204,8 @@
     } else {
       explainBox.classList.add("hidden");
     }
+
+    examNote.classList.toggle("hidden", !(state.mode === "exam" && window.MCQ_REPORT.enabled()));
 
     prevBtn.disabled = state.currentIdx === 0;
     nextBtn.disabled = state.currentIdx === activeQuestions.length - 1;
@@ -386,6 +395,7 @@
   function selectOption(optIdx) {
     const q = activeQuestions[state.currentIdx];
     if (state.submitted[state.setKey]) return;
+    if (state.mode === "exam" && !state.startedAt[state.setKey]) state.startedAt[state.setKey] = Date.now();
     state.answers[q.id] = optIdx;
     saveState();
     render();
@@ -420,6 +430,11 @@
   });
 
   submitBtn.addEventListener("click", () => {
+    const firstSubmit = !state.submitted[state.setKey];
+    if (firstSubmit && state.mode === "exam" && window.MCQ_REPORT.enabled()) {
+      window.MCQ_REPORT.askName();
+      state.attemptIds[state.setKey] = window.MCQ_REPORT.newId();
+    }
     state.submitted[state.setKey] = true;
     saveState();
     window.location.href = window.MCQ.url("results.html");
@@ -431,6 +446,8 @@
       delete state.flags[q.id];
     });
     delete state.submitted[state.setKey];
+    delete state.attemptIds[state.setKey];
+    delete state.startedAt[state.setKey];
     if (state.setKey === "random_25") {
       state.randomIds = pickRandom25();
       loadActiveQuestions();

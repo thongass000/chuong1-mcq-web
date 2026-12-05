@@ -29,6 +29,9 @@
           flags: parsed.flags || {},
           submitted: parsed.submitted || {},
           randomIds: parsed.randomIds || [],
+          attemptIds: parsed.attemptIds || {},
+          sent: parsed.sent || {},
+          startedAt: parsed.startedAt || {},
         };
       }
     } catch (_) {}
@@ -40,6 +43,9 @@
       flags: {},
       submitted: {},
       randomIds: [],
+      attemptIds: {},
+      sent: {},
+      startedAt: {},
     };
   }
 
@@ -236,6 +242,8 @@
       delete state.flags[q.id];
     });
     delete state.submitted[state.setKey];
+    delete state.attemptIds[state.setKey];
+    delete state.startedAt[state.setKey];
     if (state.setKey === "random_25") {
       const copy = [...ALL];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -250,4 +258,12 @@
   });
 
   render();
+
+  window.MCQ_REPORT.sendAttempt(
+    state,
+    activeQuestions,
+    resultsSetLabel.textContent,
+    saveState,
+    document.getElementById("sendStatus")
+  );
 })();

@@ -748,3 +748,43 @@ body {
   color: var(--muted);
   margin-bottom: 8px;
 }
+
+.exam-note {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 14px;
+}
+
+.send-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.send-status:empty {
+  display: none;
+}
+
+.send-pending {
+  background: var(--primary-soft);
+  color: #1e3a8a;
+}
+
+.send-ok {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.send-bad {
+  background: #fef2f2;
+  color: #991b1b;
+}

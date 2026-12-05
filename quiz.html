@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Luyện tập trắc nghiệm</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -35,6 +35,7 @@
   <main class="workspace">
     <section class="question-pane" aria-live="polite">
       <div id="resultBanner" class="result-banner hidden"></div>
+      <div id="examNote" class="exam-note hidden">Chế độ thi: khi nộp bài, kết quả sẽ được gửi cho người quản lý trang.</div>
 
       <div class="question-card">
         <div class="question-head">
@@ -91,7 +92,9 @@
     </aside>
   </main>
 
-  <script src="subjects.js?v=9" data-load-data></script>
-  <script src="app.js?v=7"></script>
+  <script src="subjects.js?v=10" data-load-data></script>
+  <script src="config.js?v=10"></script>
+  <script src="report.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
